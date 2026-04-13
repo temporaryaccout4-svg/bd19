@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:white;
+  font-family:sans-serif;
+  overflow:hidden;
+}
+
+/* SCREEN SYSTEM */
+.screen{
+  display:none;
+  width:100vw;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+.active{
+  display:flex;
+}
+
+/* BUTTON */
+button{
+  padding:14px 24px;
+  border:none;
+  border-radius:25px;
+  background:linear-gradient(45deg,#ff4d6d,#6cf);
+  color:white;
+}
+
+/* INPUT */
+input{
+  padding:12px;
+  border-radius:20px;
+  border:none;
+  text-align:center;
+}
+
+/* PHOTO */
+#photo{
+  width:70vw;
+  height:70vw;
+  object-fit:cover;
+  border-radius:20px;
+  box-shadow:0 0 20px pink;
+}
+
+/* COUNTDOWN */
+#count{
+  font-size:22vw;
+}
+
+/* PROPOSAL (CENTER FIXED) */
+#proposal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:black;
+  opacity:0;
+  transform:scale(0.8);
+  transition:all 1.5s ease;
+}
+
+#proposal img{
+  width:90%;
+  max-height:90%;
+  object-fit:contain;
+}
+
+/* SHOW PROPOSAL */
+.showProposal{
+  opacity:1 !important;
+  transform:scale(1) !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen active">
+  <div>
+    <h2>🔐 Enter Password</h2>
+    <input id="pass" placeholder="password">
+    <br><br>
+    <button onclick="unlock()">Unlock</button>
+  </div>
+</div>
+
+<!-- BIRTHDAY -->
+<div id="main" class="screen">
+  <div>
+    <h2>Happy Birthday Samiksha 💖</h2>
+    <img id="photo" src="photo1.jpg">
+    <p id="wish"></p>
+    <button onclick="start()">Tap for Surprise 💖</button>
+  </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="countScreen" class="screen">
+  <h1 id="count">5</h1>
+</div>
+
+<!-- PROPOSAL -->
+<div id="proposal" class="screen">
+  <img src="proposal-card.jpg">
+</div>
+
+<audio id="boom" src="boom.mp3"></audio>
+
+<script>
+
+let boom = document.getElementById("boom");
+let music;
+
+/* SCREEN SWITCH (SAFE) */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* PASSWORD */
+function unlock(){
+  let val=document.getElementById("pass").value.trim().toLowerCase();
+
+  if(val==="angry bird"){
+    boom.play();
+    show("main");
+    typeText();
+  }else{
+    alert("Wrong password");
+  }
+}
+
+/* SLOW TEXT */
+let text=`Wishing you a very happy and joyful birthday 🎂💗
+May your life always be filled with happiness, love, and success.
+May all your dreams come true.
+You are someone very special to me.
+Stay my favourite Angry Bird 🐦❤️
+Happy Birthday 💗✨`;
+
+let i=0;
+
+function typeText(){
+  let box=document.getElementById("wish");
+  box.innerHTML="";
+
+  let t=setInterval(()=>{
+    box.innerHTML+=text.charAt(i);
+    i++;
+    if(i>=text.length) clearInterval(t);
+  },65);
+}
+
+/* PHOTO SLIDER */
+let photos=["photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg"];
+let p=0;
+
+setInterval(()=>{
+  let img=document.getElementById("photo");
+  if(!img) return;
+  p=(p+1)%photos.length;
+  img.src=photos[p];
+},2500);
+
+/* START */
+function start(){
+
+  // STOP BOOM
+  boom.pause();
+  boom.currentTime = 0;
+
+  // START MUSIC
+  music = new Audio("makhamali.mp3");
+  music.loop = true;
+  music.play();
+
+  show("countScreen");
+
+  let c=5;
+
+  let t=setInterval(()=>{
+    c--;
+    document.getElementById("count").innerText=c;
+
+    if(c===0){
+      clearInterval(t);
+      revealProposal();
+    }
+  },1000);
+}
+
+/* PROPOSAL */
+function revealProposal(){
+
+  show("proposal");
+
+  setTimeout(()=>{
+    document.getElementById("proposal").classList.add("showProposal");
+  },200);
+}
+
+</script>
+
+</body>
+</html>
